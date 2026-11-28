@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Oli's Monologue Book</title>
+<meta name="theme-color" content="#eef0ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15181d" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Monologues">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&family=Archivo+Narrow:wght@500;700&family=Courier+Prime:ital@0;1&display=swap">
+<style>
+/* Layout: a prompt book. One column, the cue above the fold, your line revealed below it. Blue pencil marks direction. */
+:root{
+  --paper:#eef0ea; --page:#f8f9f5; --ink:#1d2127; --ink-soft:#4b525c; --rule:#cdd2c9;
+  --pencil:#2c58a6; --tungsten:#9a6512; --miss:#a6382c; --got:#2f7a4f;
+  --f-line:"Spectral", Georgia, "Times New Roman", serif;
+  --f-label:"Archivo Narrow", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --f-dir:"Courier Prime", "Courier New", Courier, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#15181d; --page:#1c2027; --ink:#e7e4dc; --ink-soft:#a7aab0; --rule:#2e343d;
+  --pencil:#8fb1ee; --tungsten:#e8b04b; --miss:#e07a6c; --got:#72c497; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#15181d; --page:#1c2027; --ink:#e7e4dc; --ink-soft:#a7aab0; --rule:#2e343d;
+  --pencil:#8fb1ee; --tungsten:#e8b04b; --miss:#e07a6c; --got:#72c497; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-line);font-size:17px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:640px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--pencil);outline-offset:2px}
+.lab{font-family:var(--f-label);font-weight:700;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft)}
+h1{font-family:var(--f-line);font-weight:600;font-size:36px;line-height:1.08;margin:6px 0 4px;text-wrap:balance}
+h2{font-family:var(--f-line);font-weight:600;font-size:26px;line-height:1.15;margin:4px 0 6px;text-wrap:balance}
+p{margin:0}
+.muted{color:var(--ink-soft)}
+.small{font-size:14px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:1.5px solid var(--ink);background:transparent;padding:12px 16px;border-radius:3px;font-family:var(--f-label);font-weight:700;letter-spacing:.04em;font-size:15px}
+.btn.solid{background:var(--ink);color:var(--paper)}
+.btn.wide{width:100%}
+.btn.got{border-color:var(--got);color:var(--got)}
+.btn.miss{border-color:var(--miss);color:var(--miss)}
+.btn.quiet{border-color:var(--rule);color:var(--ink-soft)}
+.btn:disabled{opacity:.4;cursor:default}
+.link{background:none;border:0;padding:4px 0;font-family:var(--f-label);font-size:14px;color:var(--pencil);text-decoration:underline;text-underline-offset:3px}
+a{color:var(--pencil)}
+.meter{height:6px;background:var(--rule);border-radius:3px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--tungsten);transition:width .4s ease}
+.big{font-family:var(--f-line);font-size:64px;line-height:1;font-variant-numeric:tabular-nums}
+.save{font-family:var(--f-label);font-size:13px;color:var(--ink-soft)}
+.save.warn{color:var(--miss)}
+.pieces{border-top:1px solid var(--rule)}
+.prow{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--rule)}
+.prow .piece{border-bottom:0;flex:1;min-width:0}
+.runbtn{flex:none;padding:8px 16px;font-size:14px}
+.piece{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--rule);padding:14px 2px}
+.piece:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.piece .t{font-weight:600;font-size:19px}
+.piece .s{font-family:var(--f-label);font-size:13px;color:var(--ink-soft);grid-column:1}
+.piece .n{font-family:var(--f-label);font-size:13px;color:var(--ink-soft);font-variant-numeric:tabular-nums;grid-row:1/3;grid-column:2;text-align:right}
+.piece .n b{color:var(--tungsten)}
+.tag{display:inline-block;font-family:var(--f-label);font-size:11px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--miss);color:var(--miss);padding:1px 6px;border-radius:2px;margin-left:6px;vertical-align:2px}
+.sheet{background:var(--page);border:1px solid var(--rule);border-radius:4px;padding:20px 18px}
+.cue{border-left:3px solid var(--ink-soft);padding:2px 0 2px 14px}
+.cue .who{font-family:var(--f-label);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.cue .say{white-space:pre-line;font-style:italic}
+.dir{font-family:var(--f-dir);font-style:italic;font-size:15px;line-height:1.5;color:var(--pencil)}
+.dir::before{content:"[ "}.dir::after{content:" ]"}
+.line{white-space:pre-line;font-size:19px;line-height:1.6}
+.line em.sd{font-family:var(--f-dir);font-size:15px;color:var(--pencil)}
+.hint{font-family:var(--f-dir);color:var(--tungsten)}
+.keys{font-family:var(--f-label);font-size:12px;color:var(--ink-soft);text-align:center}
+textarea{width:100%;min-height:220px;font-family:var(--f-line);font-size:16px;line-height:1.5;background:var(--page);color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:12px;resize:vertical}
+details{border-top:1px solid var(--rule);padding-top:10px}
+summary{cursor:pointer;font-family:var(--f-label);font-weight:700;font-size:14px;color:var(--pencil)}
+.beats{margin:10px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+.beats li{font-family:var(--f-dir);font-size:14px;line-height:1.5}
+.beats li b{font-family:var(--f-label);font-style:normal;color:var(--ink)}
+.beats li.here{background:color-mix(in srgb,var(--tungsten) 15%,transparent);border-radius:2px}
+.missed li{margin-bottom:6px}
+.code{font-family:var(--f-dir);font-size:14px;word-break:break-all;background:var(--page);border:1px solid var(--rule);padding:10px;border-radius:3px}
+input.codein{width:100%;font-family:var(--f-dir);font-size:14px;padding:10px;border:1px solid var(--rule);background:var(--page);color:var(--ink);border-radius:3px}
+.full-entry{border-top:1px solid var(--rule);padding-top:12px}
+.stage{font-family:var(--f-dir);font-size:14px;line-height:1.5;color:var(--ink-soft)}
+.scenes{border-top:1px solid var(--rule)}
+.scenerow{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--rule);padding:12px 2px}
+.scenerow .t{flex:1;min-width:0}
+select{font-family:var(--f-label);font-size:14px;padding:7px 8px;border:1px solid var(--rule);background:var(--page);color:var(--ink);border-radius:3px;max-width:100%}
+.wholepart{display:flex;flex-direction:column;gap:6px;text-align:left;width:100%;background:none;border:1px solid var(--rule);border-radius:4px;padding:12px 14px}
+.wholepart .mk{font-family:var(--f-label);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.wholepart.missed{border-color:var(--miss);background:color-mix(in srgb,var(--miss) 9%,transparent)}
+.wholepart.missed .mk{color:var(--miss)}
+.speak{display:inline-flex;align-items:center;gap:6px}
+@media (prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+<style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+/* ---------- Content ---------- */
+const SELF_TAPE = "Self-tape: frame from mid-chest up. Put the person you're talking to just off the lens, at eye height, on one side. Don't look into the camera unless the speech is to an audience.";
+
+const PIECES = [
+{
+  id:"duncan", title:"Duncan", play:"Bunny", author:"Milo Quennoy", tone:"Short film \u00B7 self-tape, three scenes",
+  self:"DUNCAN", others:["MINNIE","SCHOOLBOY ONE","SCHOOLKID ONE","GIRL","IVAN"], paste:true, format:"script",
+  pasteHelp:"Paste Duncan's sides in script format: a line starting with # begins a scene, NAME: starts a speech, [square brackets] are stage directions before a speech, and (round brackets) are directions inside one.",
+  context:"A 10-minute graduation short shooting in London, late February to early March 2027. Duncan, late 20s, is broke and caring for his grandmother Minnie. A shift dressed as the Easter Bunny ends with schoolkids stealing his eggs, ripping off an ear and kicking him to the ground. The film is about him finding his way back to some joy.",
+  opening:{who:"Scene opens", say:""},
+  sceneNotes:[
+    "Quiet desperation under a lid. He's negotiating to keep the lights on and trying very hard to sound reasonable. Let it leak out in the body, not the voice.",
+    "After the worst day, he puts himself aside for her. Affectionate and familiar, never sentimental. The lightness comes back gradually; this is the turning point.",
+    "A harder edge, all in stillness. He echoes the boy's mockery back at him, takes the lighter, and walks. As far as Duncan's concerned, they're even."
+  ],
+  cardNotes:[
+    ["Mid-pace, mid-argument: he's already lost round one. Keep the voice level; the panic is in the feet and the free hand.",
+     "Bargaining. Lighter, almost charming. The promise is the one moment he sounds like a kid.",
+     "They've said no. A spike of real fear at the start, then he swallows it. Stop pacing here.",
+     "Relief he can't afford. Too polite, too many thank-yous. After you hang up, hold a beat on your own face."],
+    ["Deadpan. Don't play the joke; he's too tired to defend the costume.",
+     "There's a double meaning, but don't wink at it. A tiny pause first, as the day flashes back.",
+     "Gentle and practical: the first warmth in the film. Mime the blanket without touching anything.",
+     "Offhand. He's busy with the toastie, half turned away from her.",
+     "The beat in the middle is the turn of the scene. Let the memory of the little girl arrive and surprise you. Soften.",
+     "Sit with her. Say it to yourself as much as to Minnie; 'really' is the word that matters.",
+     "A real laugh, the first one. Let it catch you off guard.",
+     "Under the breath, not for her. He means the person he used to be. Don't push the sadness."],
+    ["Hold the look before you speak. Echo the boy's mocking voice flatly, with no mockery of your own; that's what makes it unnerving.",
+     "Switch to friendly, almost courteous, with the girl. The contrast is the menace.",
+     "Stare uncomfortably long first. Then quiet and simple, no threat in the voice at all.",
+     "Admire the lighter, grin, pocket it, eye contact. The thanks is a full stop. Turn and walk, and don't react to his 'Hey!'."]
+  ],
+  general:[
+    "Start the tape with a short intro: your name and where you're based.",
+    "Landscape, medium close-up for the dialogue, a wider frame for the walk. Quiet room, clear light.",
+    "Have someone read Minnie, Schoolboy One and the Girl off camera. Suggest any physical action without contact; no costume or props needed.",
+    "Naturalism over anything theatrical. Understated humour, emotional nuance.",
+    "Exercise (no lines), 30 to 45 seconds: walk through the city at the end of an exhausting day, put your headphones on, and let a piece of music gradually free up how you move. No choreography."
+  ]
+},
+{
+  id:"krogstad", title:"Krogstad", play:"A Doll's House", author:"Ibsen, tr. Sharp", tone:"Period · menace",
+  self:"KROGSTAD", others:["NORA"], paste:false,
+  link:"https://www.backstage.com/monologues/henrik-ibsen/a-dolls-house/957/",
+  context:"Act II. Krogstad knows Nora forged her dead father's signature to get a loan from him. Torvald has just sent him his dismissal anyway. He has come back to tell Nora that keeping his old job is no longer enough.",
+  opening:{who:"Nora", say:"She has asked him outright what he wants from her."},
+  cards:[
+    {text:"I will tell you. I want to rehabilitate myself, Mrs Helmer; I want to get on; and in that your husband must help me.",
+     note:"Take your time before you speak. You own this room now. Stay very still; quiet is more dangerous than loud."},
+    {text:"For the last year and a half I have not had a hand in anything dishonourable, and all that time I have been struggling in most restricted circumstances.",
+     note:"The reasonable man. Almost sympathetic. He wants her to believe he has reformed, and partly believes it himself."},
+    {text:"I was content to work my way up step by step. Now I am turned out, and I am not going to be satisfied with merely being taken into favour again.",
+     note:"Turn on 'turned out'. The old humiliation surfaces and the politeness thins. Let her see the injury."},
+    {text:"I want to get on, I tell you. I want to get into the Bank again, in a higher position. Your husband must make a place for me—",
+     note:"Lean in. Each 'I want' lands harder, not louder. Close the distance to her."},
+    {text:"He will; I know him; he dare not protest. And as soon as I am in there again with him, then you will see! Within a year I shall be the manager's right hand. It will be Nils Krogstad and not Torvald Helmer who manages the Bank.",
+     note:"Nora starts to protest. Cut straight across her. On the last line, slow down and savour both names. A small smile on 'Nils Krogstad'."}
+  ],
+  general:["Status: he has been the lowest man in this town for years. In this speech he discovers he is the most powerful person in the room.", SELF_TAPE]
+},
+{
+  id:"marcus", title:"Marcus", play:"That Which Isn't", author:"Matthew Freeman", tone:"Contemporary · grief",
+  self:"MARCUS", others:["HELEN"], paste:true,
+  link:"https://www.backstage.com/monologues/matthew-freeman/that-which-isnt/1278/",
+  pasteHelp:"Open the speech on Backstage, copy it, and paste it here. Keep Helen's interjections in; they become your cues.",
+  context:"A crowded restaurant in Los Angeles. Helen, James's ex-wife, has come to find out how James died. Marcus was his friend, one of the people James moved out west to be near.",
+  opening:{who:"Helen", say:"She has asked him to tell her what happened to James."},
+  beats:[
+    ["Opening","He starts sideways, with a general observation, because the direct version is too hard. Keep it small and conversational. Eyes on the table, not on Helen."],
+    ["The decline","Let each physical detail land on you before you say it. You're seeing him again."],
+    ["The restart","He loses control of the story. Breathe, reset, sit up. Look at Helen properly for the first time."],
+    ["The move and the emails","A flicker of fondness at the cursing-as-a-joke. Allow a half-laugh, then let it curdle when it stops being a joke."],
+    ["The plan","Hope. A lighter tone here makes what follows hit harder."],
+    ["What they didn't do","Guilt, played as defence. Don't apologise. Justify, and let us watch the justification fail."],
+    ["The hospital","Flat and quick. He gets it out before he can't. Then stillness."],
+    ["The end","Hand the silence to Helen. Don't fill it."]
+  ],
+  general:["Long piece: about 2.5 to 3 minutes. For Backstage, trim to 90 seconds by cutting the middle of the 'move and emails' section.", SELF_TAPE]
+},
+{
+  id:"steve", title:"Steve", play:"Fat Cat Killers", author:"Adam Szymkowicz", tone:"Contemporary · dark comedy",
+  self:"STEVE", others:["DAVE","MICHAEL"], paste:true,
+  link:"https://www.backstage.com/monologues/adam-szymkowicz/fat-cat-killers/1296/",
+  pasteHelp:"Open the speech on Backstage, copy it, and paste it here. Leave the stage directions in brackets; they show in blue.",
+  context:"Steve and his friend Michael were laid off and can't find work, so they have kidnapped Dave, the CEO who let them go. Steve is alone with Dave, who is tied to a chair.",
+  opening:{who:"Dave", say:"Gagged, tied to the chair, trying to shout through it."},
+  beats:[
+    ["After the gag","Apologetic, almost polite. He's embarrassed, not menacing. Let the hands fidget; they don't know what to do."],
+    ["The fantasy","Get lost in the daydream of being invited in. Play it completely straight. The comedy is how much he believes it."],
+    ["Michael's view","Deflate. He's repeating someone else's opinion and trying it on for size."],
+    ["The grievance","The real hurt of losing the job shows through. Keep it human so the turn is a surprise."],
+    ["The deal","A reasonable man proposing something insane. Light and friendly. This is the hinge."],
+    ["The hitting","Mime only, and keep well clear of the camera. Surprise at himself, then delight. The laugh should frighten us. Finish on the grin."]
+  ],
+  general:["The whole piece depends on Steve not seeming dangerous until suddenly he is. Resist playing the ending early.", SELF_TAPE]
+}
+];
+
+/* ---------- Text handling ---------- */
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = s => esc(s).replace(/(\([^)]*\))/g, '<em class="sd">$1</em>');
+const words = s => s.trim().split(/\s+/).filter(Boolean);
+function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36);}
+function tidy(t){return t.replace(/\r/g,"").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();}
+
+// Split pasted text into speaker segments, using the piece's known names.
+function segments(piece, text){
+  const names=[piece.self, ...piece.others];
+  const re=new RegExp("(^|\\s)("+names.join("|")+")(?:\\.|:)?(?=\\s)","g");
+  const out=[]; let last=0, who=piece.self, m;
+  while((m=re.exec(text))){
+    const at=m.index+m[1].length;
+    const chunk=text.slice(last,at).trim();
+    if(chunk) out.push({who,text:chunk});
+    who=m[2]; last=at+m[0].length-m[1].length;
+  }
+  const tail=text.slice(last).trim(); if(tail) out.push({who,text:tail});
+  return out.map(s=>({who:s.who===piece.self?"self":s.who, text:s.text}));
+}
+
+// Break one block of the actor's own text into cards of roughly 25-55 words at sentence ends.
+function autoSplit(text){
+  const paras=text.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean);
+  const cards=[];
+  for(const p of paras){
+    const units=p.match(/[^.!?—]+(?:[.!?]+["'”’)]*|—|$)\s*/g)||[p];
+    let cur="";
+    for(const u of units){
+      cur+=u;
+      const w=words(cur).length;
+      if(w>=28 && /[.!?)]["'”’)]*\s*$/.test(cur)){cards.push(cur.trim());cur="";}
+    }
+    if(cur.trim()){
+      if(cards.length && words(cur).length<10 && words(cards[cards.length-1]).length<60) cards[cards.length-1]+=" "+cur.trim();
+      else cards.push(cur.trim());
+    }
+  }
+  return cards;
+}
+
+// Script format: "# Scene", "NAME (paren): text", "[direction]", continuation lines.
+function parseScript(piece, text){
+  const scenes=[]; let sc=null, cur=null;
+  const names=[piece.self,...piece.others].map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|");
+  const speechRe=new RegExp("^("+names+")\\s*(?:\\(([^)]*)\\))?\\s*:\\s*(.*)$","i");
+  const newScene=t=>{sc={title:t,items:[]};scenes.push(sc);cur=null;};
+  text.split("\n").forEach(raw=>{
+    const line=raw.trim(); if(!line) {cur=null; return;}
+    if(line.startsWith("#")){newScene(line.replace(/^#+\s*/,""));return;}
+    if(!sc) newScene(piece.title);
+    if(/^\[.*\]$/.test(line)){sc.items.push({dir:line.slice(1,-1).trim()});cur=null;return;}
+    const m=speechRe.exec(line);
+    if(m){
+      const who=m[1].toUpperCase();
+      cur={who:who===piece.self?"self":who, text:(m[2]?"("+m[2]+") ":"")+m[3]};
+      sc.items.push(cur); return;
+    }
+    if(cur) cur.text+="\n"+line; else sc.items.push({dir:line});
+  });
+  return scenes;
+}
+function buildScriptDeck(piece, text){
+  const raw=[];
+  parseScript(piece,text).forEach((sc,si)=>{
+    let lastOther=null, lastSelf=null, dirs=[], k=0;
+    sc.items.forEach(it=>{
+      if(it.dir!==undefined){dirs.push(it.dir);return;}
+      if(it.who!=="self"){lastOther={who:it.who,say:it.text};lastSelf=null;return;}
+      let cueWho,cueSay,carry=false;
+      if(lastOther){cueWho=lastOther.who; cueSay=lastOther.say;}
+      else if(lastSelf){carry=true; cueWho="You, carrying on"; cueSay=lastSelf;}
+      else {cueWho="Scene opens"; cueSay="";}
+      const notes=(piece.cardNotes&&piece.cardNotes[si])||[];
+      raw.push({text:it.text, cueWho, cueSay, carry, stage:dirs.join(" "), note:notes[k]||null,
+                label:sc.title, scene:si, sceneTitle:sc.title, sceneNote:(piece.sceneNotes||[])[si]||null});
+      k++; lastSelf=it.text; lastOther=null; dirs=[];
+    });
+  });
+  return raw;
+}
+
+function anchorRe(s){return new RegExp(s.split(/[^A-Za-z]+/).filter(Boolean).join("[^A-Za-z]+"),"i");}
+
+// Build the deck for one piece: [{key, piece, i, n, cueWho, cueSay, carry, note, beat, text}]
+function buildDeck(piece, texts){
+  let raw=[];   // [{text, cue:{who,say}|null, note, beat}]
+  if(piece.format==="script"){
+    const t=tidy(texts[piece.id]||"");
+    if(!t) return [];
+    return buildScriptDeck(piece,t).map((r,i,arr)=>({key:piece.id+":"+hash(r.text), piece:piece.id, i, n:arr.length,
+      cueWho:r.cueWho, cueSay:r.carry?lastBit(r.cueSay):r.cueSay, carry:r.carry, note:r.note, stage:r.stage||null, beat:null,
+      label:r.label, scene:r.scene, sceneTitle:r.sceneTitle, sceneNote:r.sceneNote, text:r.text}));
+  }
+  if(!piece.paste){
+    piece.cards.forEach((c,i)=>raw.push({text:c.text, note:c.note}));
+  } else {
+    const t=tidy(texts[piece.id]||"");
+    if(!t) return [];
+    const segs=segments(piece,t);
+    let pendingCue=null;
+    const ownBlocks=[];
+    for(const s of segs){
+      if(s.who==="self"){ownBlocks.push({text:s.text,cue:pendingCue});pendingCue=null;}
+      else pendingCue={who:s.who, say:s.text};
+    }
+    if(piece.anchors){
+      // Split the whole of the actor's text at the known part openings.
+      const all=ownBlocks.map(b=>b.text).join("\n");
+      const cuts=[0]; const notes=[piece.anchors[0]];
+      for(const a of piece.anchors.slice(1)){
+        const m=anchorRe(a.start).exec(all);
+        if(m && m.index>cuts[cuts.length-1]){cuts.push(m.index);notes.push(a);}
+      }
+      if(cuts.length>=3){
+        cuts.forEach((c,i)=>raw.push({text:all.slice(c,cuts[i+1]).trim(), note:notes[i].note, label:notes[i].label}));
+      } else {
+        autoSplit(all).forEach(x=>raw.push({text:x}));
+      }
+    } else {
+      for(const b of ownBlocks){
+        autoSplit(b.text).forEach((x,j)=>raw.push({text:x, cue:j===0?b.cue:null}));
+      }
+    }
+    if(piece.beats){
+      raw.forEach((r,i)=>{r.beat=Math.min(piece.beats.length-1, Math.floor(i*piece.beats.length/raw.length));});
+    }
+  }
+  return raw.filter(r=>r.text).map((r,i,arr)=>{
+    let cueWho, cueSay, carry=false;
+    if(r.cue){cueWho=r.cue.who; cueSay=lastBit(r.cue.say);}
+    else if(i===0){cueWho=piece.opening.who; cueSay=piece.opening.say;}
+    else {carry=true; cueWho="You, carrying on"; cueSay=lastBit(arr[i-1].text);}
+    return {key:piece.id+":"+hash(r.text), piece:piece.id, i, n:arr.length, cueWho, cueSay, carry,
+            note:r.note||null, beat:(r.beat??null), label:r.label||null, text:r.text};
+  });
+}
+function lastBit(s){
+  const lines=s.trim().split("\n");
+  if(lines.length>1){const l=lines.slice(-2).join("\n"); return words(l).length>24?lines[lines.length-1]:l;}
+  const sents=s.trim().match(/[^.!?]+[.!?]*["'”’)]*\s*/g)||[s];
+  let out=sents[sents.length-1].trim();
+  if(words(out).length<5 && sents.length>1) out=sents[sents.length-2].trim()+" "+out;
+  const w=words(out); return w.length>22?"…"+w.slice(-18).join(" "):out;
+}
+
+/* ---------- State and saving ---------- */
+const LS="oli-monologue-book-v1";
+let state={texts:{}, streaks:{}, last:null, tts:{rate:1}};
+let store={mode:"loading", docRef:null, msg:"Connecting…"};
+let saveTimer=null, saving=false, dirty=false;
+
+function lsRead(){try{const v=localStorage.getItem(LS);return v?JSON.parse(v):null;}catch(e){return null;}}
+function lsWrite(){try{localStorage.setItem(LS,JSON.stringify(state));return true;}catch(e){return false;}}
+
+async function initStore(){
+  const local=lsRead(); if(local) state={...state,...local};
+  store={mode:"local", docRef:null, msg:""};
+  try{localStorage.setItem(LS+"-probe","1");localStorage.removeItem(LS+"-probe");}
+  catch(e){store.msg="This browser isn't letting the app save. Progress will be lost when you close it; use the backup code.";}
+  render();
+}
+function scheduleSave(){dirty=true; clearTimeout(saveTimer); saveTimer=setTimeout(flush,700);}
+async function flush(){
+  if(saving||!dirty) return; saving=true; dirty=false;
+  lsWrite();
+  saving=false; if(dirty) flush(); else updateSaveLine();
+}
+function ago(t){if(!t)return"";const m=Math.round((Date.now()-t)/60000);if(m<1)return"just now";if(m<60)return m+" min ago";const h=Math.round(m/60);if(h<24)return h+(h===1?" hour ago":" hours ago");const d=Math.round(h/24);return d+(d===1?" day ago":" days ago");}
+function saveLine(){
+  if(store.mode==="loading") return {cls:"save",t:"Checking saved progress…"};
+  if(store.msg) return {cls:"save warn",t:store.msg};
+  const where="Saved on this phone automatically. Use the backup code to move progress to another device.";
+  const last=state.last?` Last run: ${state.last.got} of ${state.last.total}, ${ago(state.last.at)}.`:"";
+  return {cls:"save",t:where+last};
+}
+function updateSaveLine(){const el=document.getElementById("saveline"); if(el){const s=saveLine(); el.className=s.cls; el.textContent=s.t;}}
+
+/* ---------- Deck helpers ---------- */
+function decks(){const out={};PIECES.forEach(p=>out[p.id]=buildDeck(p,state.texts));return out;}
+const learnt = c => (state.streaks[c.key]||0)>=2;
+
+/* ---------- Read aloud ---------- */
+const TTS={ok:("speechSynthesis" in window)&&("SpeechSynthesisUtterance" in window)};
+function enVoices(){try{return speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));}catch(e){return [];}}
+function chosenVoice(){
+  const vs=enVoices(), want=state.tts&&state.tts.voice;
+  return vs.find(v=>v.name===want)
+    || vs.find(v=>/en-GB/i.test(v.lang)&&/daniel|arthur|oliver|george|ryan|thomas|male/i.test(v.name))
+    || vs.find(v=>/en-GB/i.test(v.lang)) || vs[0] || null;
+}
+function speechParts(t){
+  const clean=t.replace(/\([^)]*\)/g," ").replace(/[—–]/g,", ").replace(/\s+/g," ").trim();
+  return (clean.match(/[^.!?;]+[.!?;]*["'”’]*/g)||[]).map(s=>s.trim()).filter(Boolean);
+}
+function stopTalking(){if(TTS.ok){try{speechSynthesis.cancel();}catch(e){}}}
+// items: [{text, alt}] — alt lines (another character) are read at a higher pitch.
+function sayAloud(items,onDone){
+  if(!TTS.ok) return false;
+  stopTalking();
+  const v=chosenVoice(), rate=(state.tts&&state.tts.rate)||1;
+  const parts=[]; items.forEach(it=>speechParts(it.text).forEach(s=>parts.push({s,alt:it.alt})));
+  if(!parts.length) return false;
+  parts.forEach((x,i)=>{
+    const u=new SpeechSynthesisUtterance(x.s);
+    if(v){u.voice=v;u.lang=v.lang;} u.rate=rate; u.pitch=x.alt?1.3:1;
+    if(i===parts.length-1){u.onend=()=>onDone&&onDone(); u.onerror=()=>onDone&&onDone();}
+    speechSynthesis.speak(u);
+  });
+  return true;
+}
+function speechFor(deck){
+  const items=[];
+  deck.forEach(c=>{ if(c.i>0 && !c.carry && c.cueSay) items.push({text:c.cueSay,alt:true}); items.push({text:c.text}); });
+  return items;
+}
+function ttsPanel(){
+  if(!TTS.ok) return `<p class="small muted">This browser can't read text aloud.</p>`;
+  const r=(state.tts&&state.tts.rate)||1;
+  return `<div class="sheet stack" style="gap:12px">
+    <div class="lab">Listen to it</div>
+    <p class="small muted">Hear the whole speech read aloud. Other characters' lines are read in a higher voice; stage directions are skipped.</p>
+    <div class="row"><button class="btn" id="tts-play">Play the whole speech</button><button class="btn" id="tts-cards">Listen card by card</button><button class="btn quiet" id="tts-stop">Stop</button></div>
+    <div class="row">
+      <label class="lab" for="tts-rate">Speed</label>
+      <select id="tts-rate">${[0.8,0.9,1,1.1,1.25].map(x=>`<option value="${x}" ${x===r?"selected":""}>${x===1?"Normal":x+"×"}</option>`).join("")}</select>
+      <label class="lab" for="tts-voice">Voice</label>
+      <select id="tts-voice"></select>
+    </div>
+    <p class="small muted" id="tts-status"></p>
+  </div>`;
+}
+function fillVoices(){
+  const sel=document.getElementById("tts-voice"); if(!sel) return;
+  const vs=enVoices(), cur=chosenVoice();
+  sel.innerHTML=vs.length?vs.map(v=>`<option value="${esc(v.name)}" ${cur&&v.name===cur.name?"selected":""}>${esc(v.name)} (${esc(v.lang)})</option>`).join(""):'<option value="">Default voice</option>';
+}
+if(TTS.ok){try{speechSynthesis.addEventListener("voiceschanged",fillVoices);}catch(e){}}
+function wireTTS(itemsFn){
+  if(!TTS.ok) return;
+  fillVoices();
+  const st=document.getElementById("tts-status");
+  document.getElementById("tts-play").onclick=()=>{
+    const ok=sayAloud(itemsFn(),()=>{if(st) st.textContent="Finished.";});
+    if(st) st.textContent=ok?"Reading…":"Nothing to read yet.";
+  };
+  document.getElementById("tts-stop").onclick=()=>{stopTalking(); if(st) st.textContent="Stopped.";};
+  document.getElementById("tts-rate").onchange=e=>{state.tts={...(state.tts||{}),rate:+e.target.value};scheduleSave();};
+  document.getElementById("tts-voice").onchange=e=>{state.tts={...(state.tts||{}),voice:e.target.value};scheduleSave();};
+}
+
+/* ---------- Views ---------- */
+const app=document.getElementById("app");
+let view={name:"home"};
+let run=null; // {cards, idx, revealed, hint, got, missed:[]}
+
+function render(){
+  stopTalking(); lcToken++;
+  if(view.name==="home") renderHome();
+  else if(view.name==="whole") renderWhole(view.id);
+  else if(view.name==="listen") renderListen(view.id);
+  else if(view.name==="piece") renderPiece(view.id);
+  else if(view.name==="paste") renderPaste(view.id);
+  else if(view.name==="drill") renderDrill();
+  else if(view.name==="done") renderDone();
+  else if(view.name==="backup") renderBackup();
+  window.scrollTo(0,0);
+}
+
+function renderHome(){
+  const d=decks(); const all=PIECES.flatMap(p=>d[p.id]);
+  const done=all.filter(learnt).length; const pct=all.length?Math.round(done*100/all.length):0;
+  const s=saveLine();
+  app.innerHTML=`
+  <div class="stack">
+    <div><div class="lab">Audition pieces</div><h1>Monologue Book</h1>
+    <p class="muted">Your audition speeches and sides. You get the cue and a direction; say the line; mark yourself honestly.</p></div>
+    <div class="sheet stack">
+      <div class="row" style="justify-content:space-between;align-items:baseline">
+        <div><div class="big">${pct}%</div><div class="lab">learnt · ${done} of ${all.length} cards</div></div>
+      </div>
+      <div class="meter" aria-hidden="true"><i style="width:${pct}%"></i></div>
+      <p class="small muted">A card counts as learnt after two clean runs in a row. A miss resets it to zero, so a first perfect run still reads 0%.</p>
+      <div class="stack" style="gap:10px">
+        <button class="btn solid wide" id="b-unlearnt" ${all.length&&done<all.length?"":"disabled"}>Run what's not learnt yet (${all.length-done})</button>
+        <button class="btn wide" id="b-all" ${all.length?"":"disabled"}>Full run, every piece in order</button>
+      </div>
+      <p id="saveline" class="${s.cls}">${esc(s.t)}</p>
+    </div>
+    <div>
+      <div class="lab" style="margin-bottom:6px">The pieces</div>
+      <div class="pieces">
+      ${PIECES.map(p=>{const dk=d[p.id];const l=dk.filter(learnt).length;
+        const need=p.paste&&!dk.length;
+        return `<div class="prow"><button class="piece" data-piece="${p.id}">
+          <span class="t">${esc(p.title)}${need?'<span class="tag">Needs text</span>':""}</span>
+          <span class="n">${need?"—":`<b>${l}</b> / ${dk.length}`}</span>
+          <span class="s">${esc(p.play)} · ${esc(p.tone)}</span></button>
+          <button class="btn runbtn" data-run="${p.id}" aria-label="${need?"Add text for":"Run"} ${esc(p.title)}">${need?"Add text":"Run"}</button></div>`;}).join("")}
+      </div>
+    </div>
+    <div class="row"><button class="link" id="b-backup">Backup code</button></div>
+  </div>`;
+  document.getElementById("b-unlearnt").onclick=()=>startRun(all.filter(c=>!learnt(c)));
+  document.getElementById("b-all").onclick=()=>startRun(all);
+  document.getElementById("b-backup").onclick=()=>{view={name:"backup"};render();};
+  app.querySelectorAll("[data-run]").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.run;
+    if(d[id].length) startRun(d[id]); else {view={name:"paste",id};render();}});
+  app.querySelectorAll("[data-piece]").forEach(b=>b.onclick=()=>{
+    const p=PIECES.find(x=>x.id===b.dataset.piece);
+    view={name:(p.paste&&!d[p.id].length)?"paste":"piece", id:p.id}; render();});
+}
+
+function beatList(p, here){
+  if(!p.beats) return "";
+  return `<ol class="beats">${p.beats.map((b,i)=>`<li class="${i===here?"here":""}"><b>${esc(b[0])}.</b> ${esc(b[1])}</li>`).join("")}</ol>`;
+}
+
+function renderPiece(id){
+  const p=PIECES.find(x=>x.id===id); const dk=buildDeck(p,state.texts);
+  const l=dk.filter(learnt).length;
+  app.innerHTML=`
+  <div class="stack">
+    <button class="link" id="back" style="align-self:flex-start">← All pieces</button>
+    <div><div class="lab">${esc(p.play)} · ${esc(p.author)}</div><h2>${esc(p.title)}</h2>
+    <p class="muted small">${l} of ${dk.length} cards learnt</p></div>
+    <p>${esc(p.context)}</p>
+    <div class="stack" style="gap:10px">
+      <button class="btn solid wide" id="run">Run this piece, card by card</button>
+      <button class="btn wide" id="whole">Say the whole thing out loud</button>
+      <div class="row">
+        ${p.paste?'<button class="btn quiet" id="edit">Replace text</button>':""}
+        <button class="btn quiet" id="reset">Reset progress</button>
+      </div>
+    </div>
+    ${ttsPanel()}
+    <div class="sheet stack">
+      <div class="lab">Direction for the whole piece</div>
+      ${p.general.map(g=>`<p class="dir">${esc(g)}</p>`).join("")}
+      ${p.beats?`<details open><summary>Beat map</summary>${beatList(p,-1)}</details>`:""}
+    </div>
+    ${p.format==="script"?sceneList(p,dk):""}
+    <div class="stack">
+      <div class="lab">Read through</div>
+      ${dk.map(c=>`<div class="full-entry stack" style="gap:8px">
+        <div class="lab">${c.label?esc(c.label):"Card "+(c.i+1)} ${learnt(c)?"· learnt":""}</div>
+        ${!c.carry?`<div class="cue"><div class="who">${esc(c.cueWho)}</div>${c.cueSay?`<div class="say">${esc(c.cueSay)}</div>`:""}</div>`:""}
+        ${c.stage?`<p class="stage">${esc(c.stage)}</p>`:""}${c.note?`<p class="dir">${esc(c.note)}</p>`:""}
+        <div class="line">${fmt(c.text)}</div></div>`).join("")}
+    </div>
+    ${p.link?`<p class="small muted">Source text: <a href="${p.link}" target="_blank" rel="noopener">Backstage monologue page</a></p>`:""}
+  </div>`;
+  document.getElementById("back").onclick=()=>{view={name:"home"};render();};
+  document.getElementById("run").onclick=()=>startRun(dk);
+  document.getElementById("whole").onclick=()=>{whole=null;view={name:"whole",id};render();};
+  const tc=document.getElementById("tts-cards"); if(tc) tc.onclick=()=>{lc={id,idx:0,mode:(state.tts&&state.tts.mode)||"gap",auto:state.tts?.auto!==false,phase:"idle"};view={name:"listen",id};render();};
+  wireTTS(()=>speechFor(dk));
+  app.querySelectorAll("[data-scene]").forEach(b=>b.onclick=()=>startRun(dk.filter(c=>c.scene===+b.dataset.scene)));
+  if(p.paste) document.getElementById("edit").onclick=()=>{view={name:"paste",id};render();};
+  const rb=document.getElementById("reset");
+  rb.onclick=()=>{
+    if(rb.dataset.armed){dk.forEach(c=>delete state.streaks[c.key]);scheduleSave();render();}
+    else{rb.dataset.armed="1";rb.textContent="Tap again to reset";rb.classList.add("miss");}
+  };
+}
+
+function sceneList(p,dk){
+  const scenes=[]; dk.forEach(c=>{ if(!scenes[c.scene]) scenes[c.scene]={title:c.sceneTitle,note:c.sceneNote,cards:[]}; scenes[c.scene].cards.push(c); });
+  return `<div class="stack" style="gap:6px"><div class="lab">Scenes</div><div class="scenes">
+    ${scenes.filter(Boolean).map((s,i)=>{const l=s.cards.filter(learnt).length; return `<div class="scenerow">
+      <div class="t stack" style="gap:4px"><span style="font-weight:600">${esc(s.title)}</span>
+      <span class="small muted">${l} of ${s.cards.length} learnt</span>
+      ${s.note?`<span class="dir" style="font-size:14px">${esc(s.note)}</span>`:""}</div>
+      <button class="btn runbtn" data-scene="${s.cards[0].scene}">Run</button></div>`;}).join("")}
+  </div></div>`;
+}
+
+function renderPaste(id){
+  const p=PIECES.find(x=>x.id===id);
+  app.innerHTML=`
+  <div class="stack">
+    <button class="link" id="back" style="align-self:flex-start">← All pieces</button>
+    <div><div class="lab">${esc(p.play)} · ${esc(p.author)}</div><h2>${esc(p.title)}: add the text</h2></div>
+    <p>${esc(p.pasteHelp)}</p>
+    ${p.link?`<p><a href="${p.link}" target="_blank" rel="noopener">Open the speech on Backstage ↗</a></p>`:""}
+    <label class="lab" for="paste-${p.id}">Speech text</label>
+    <textarea id="paste-${p.id}" placeholder="${p.format==="script"?"# Scene 1\n[Direction]\nNAME: line\nDUNCAN: line":"Paste the speech here"}">${esc(state.texts[p.id]||"")}</textarea>
+    <p class="small muted">${p.format==="script"?"Each of your speeches becomes one card, with the line before it as the cue.":"Put a blank line wherever you want a new card, or leave it as one block and the app splits it at sentence ends."} The text stays on this device with your progress.</p>
+    <div class="row"><button class="btn solid" id="save">Save and open</button>
+    ${state.texts[p.id]?'<button class="btn quiet" id="clear">Remove text</button>':""}</div>
+    <p id="msg" class="small" style="color:var(--miss)"></p>
+  </div>`;
+  document.getElementById("back").onclick=()=>{view={name:"home"};render();};
+  document.getElementById("save").onclick=()=>{
+    const v=document.getElementById("paste-"+p.id).value;
+    if(words(v).length<15){document.getElementById("msg").textContent="That looks too short to be the full speech. Paste the whole thing and try again.";return;}
+    state.texts[p.id]=tidy(v); scheduleSave(); view={name:"piece",id}; render();
+  };
+  const c=document.getElementById("clear"); if(c) c.onclick=()=>{delete state.texts[p.id];scheduleSave();view={name:"home"};render();};
+}
+
+/* Listen card by card: hear each card, or hear the cue, get a gap to say the line, then hear it. */
+let lc=null, lcToken=0;
+function gapFor(text){const w=words(text.replace(/\([^)]*\)/g," ")).length; const r=(state.tts&&state.tts.rate)||1; return Math.max(3, Math.round(w/2.4/r+1.5));}
+function renderListen(id){
+  const p=PIECES.find(x=>x.id===id); const dk=buildDeck(p,state.texts);
+  if(!dk.length){view={name:"paste",id};return render();}
+  if(!lc||lc.id!==id) lc={id,idx:0,mode:"gap",auto:true,phase:"idle"};
+  lc.idx=Math.max(0,Math.min(lc.idx,dk.length-1));
+  const c=dk[lc.idx];
+  const showLine = lc.mode==="hear" || lc.phase==="line" || lc.phase==="done";
+  const phaseText={idle:"Press Play.", cue:"Cue…", gap:"Your turn. Say the line.", line:"Here's the line.", done:lc.auto&&lc.idx<dk.length-1?"Next card coming…":"Done."}[lc.phase]||"";
+  app.innerHTML=`
+  <div class="stack">
+    <div class="row" style="justify-content:space-between">
+      <button class="link" id="back">← ${esc(p.title)}</button>
+      <span class="lab">${lc.idx+1} / ${dk.length}</span>
+    </div>
+    <div class="meter" aria-hidden="true"><i style="width:${Math.round((lc.idx+1)*100/dk.length)}%"></i></div>
+    <div><div class="lab">Listen card by card · ${esc(p.play)}</div>
+      <p class="small muted">${c.label?esc(c.label)+" · ":""}part ${c.i+1} of ${c.n}</p></div>
+    <div class="row">
+      <label class="lab" for="lc-mode">Mode</label>
+      <select id="lc-mode">
+        <option value="gap" ${lc.mode==="gap"?"selected":""}>Cue, gap for me, then the line</option>
+        <option value="hear" ${lc.mode==="hear"?"selected":""}>Just read each card to me</option>
+      </select>
+      <label class="small"><input type="checkbox" id="lc-auto" ${lc.auto?"checked":""}> Go on to the next card</label>
+    </div>
+    <div class="sheet stack">
+      <div class="cue"><div class="who">${esc(c.cueWho)}</div>${c.cueSay?`<div class="say">${esc(c.cueSay)}</div>`:""}</div>
+      ${c.stage?`<p class="stage">${esc(c.stage)}</p>`:""}${c.note?`<p class="dir">${esc(c.note)}</p>`:""}
+      ${showLine?`<div class="line" style="border-top:1px solid var(--rule);padding-top:14px">${fmt(c.text)}</div>`:`<p class="hint">${lc.phase==="gap"?"Say it now…":"Line hidden until after your turn."}</p>`}
+      <p class="save" aria-live="polite">${esc(phaseText)}</p>
+    </div>
+    <div class="row" style="flex-wrap:nowrap">
+      <button class="btn quiet" id="lc-prev" ${lc.idx===0?"disabled":""}>Back</button>
+      <button class="btn solid" style="flex:1" id="lc-play">${lc.phase==="idle"||lc.phase==="done"?"Play":"Repeat"}</button>
+      <button class="btn quiet" id="lc-stop">Stop</button>
+      <button class="btn quiet" id="lc-next" ${lc.idx>=dk.length-1?"disabled":""}>Next</button>
+    </div>
+    ${!TTS.ok?'<p class="small muted">This browser can\'t read text aloud.</p>':""}
+  </div>`;
+  const go=(i,play)=>{stopTalking(); lcToken++; lc.idx=i; lc.phase="idle"; renderListen(id); if(play) playCard(id,dk);};
+  document.getElementById("back").onclick=()=>{view={name:"piece",id};render();};
+  document.getElementById("lc-prev").onclick=()=>go(lc.idx-1,true);
+  document.getElementById("lc-next").onclick=()=>go(lc.idx+1,true);
+  document.getElementById("lc-play").onclick=()=>go(lc.idx,true);
+  document.getElementById("lc-stop").onclick=()=>{stopTalking(); lcToken++; lc.phase="idle"; renderListen(id);};
+  document.getElementById("lc-mode").onchange=e=>{lc.mode=e.target.value; state.tts={...(state.tts||{}),mode:lc.mode}; scheduleSave(); go(lc.idx,false);};
+  document.getElementById("lc-auto").onchange=e=>{lc.auto=e.target.checked; state.tts={...(state.tts||{}),auto:lc.auto}; scheduleSave();};
+}
+function playCard(id,dk){
+  if(!TTS.ok) return;
+  const t=++lcToken, c=dk[lc.idx];
+  const alive=()=>t===lcToken && view.name==="listen";
+  const set=ph=>{if(!alive())return false; lc.phase=ph; const y=window.scrollY; renderListen(id); window.scrollTo(0,y); return true;};
+  const finish=()=>{
+    if(!set("done")) return;
+    if(lc.auto && lc.idx<dk.length-1) setTimeout(()=>{ if(!alive())return; lc.idx++; lc.phase="idle"; renderListen(id); playCard(id,dk); },1400);
+  };
+  const cueItem={text:c.cueSay, alt:!c.carry};
+  if(lc.mode==="hear"){
+    set("cue");
+    // re-render cancels nothing: playback is tied to the token, not the DOM
+    sayAloud([cueItem,{text:c.text}], ()=>{ if(alive()) finish(); });
+  } else {
+    set("cue");
+    sayAloud([cueItem], ()=>{
+      if(!set("gap")) return;
+      setTimeout(()=>{ if(!set("line")) return; sayAloud([{text:c.text}], ()=>{ if(alive()) finish(); }); }, gapFor(c.text)*1000);
+    });
+  }
+}
+
+let whole=null;
+function renderWhole(id){
+  const p=PIECES.find(x=>x.id===id); const dk=buildDeck(p,state.texts);
+  if(!dk.length){view={name:"paste",id};return render();}
+  if(!whole||whole.id!==id) whole={id,revealed:false,missed:new Set()};
+  const c0=dk[0];
+  app.innerHTML=`
+  <div class="stack">
+    <button class="link" id="back" style="align-self:flex-start">← ${esc(p.title)}</button>
+    <div><div class="lab">${esc(p.play)} · ${esc(p.author)}</div><h2>Say the whole thing out loud</h2>
+    <p class="muted">Perform the full speech from memory, start to finish, as if it were the self-tape. Then check yourself against the text and tap any part you got wrong.</p></div>
+    <div class="sheet stack">
+      <div class="cue"><div class="who">${esc(c0.cueWho)}</div>${c0.cueSay?`<div class="say">${esc(c0.cueSay)}</div>`:""}</div>${c0.stage?`<p class="stage">${esc(c0.stage)}</p>`:""}
+      ${p.general.map(g=>`<p class="dir">${esc(g)}</p>`).join("")}
+    </div>
+    ${!whole.revealed?`<button class="btn solid wide" id="show">I've said it. Show me the text</button>`:`
+      <p class="small muted">Tap a part to mark it missed. Everything else counts as a clean run.</p>
+      <div class="stack" style="gap:10px">
+      ${dk.map(c=>`<button class="wholepart ${whole.missed.has(c.key)?"missed":""}" data-k="${c.key}" aria-pressed="${whole.missed.has(c.key)}">
+        <span class="mk">${c.label?esc(c.label):"Part "+(c.i+1)} · ${whole.missed.has(c.key)?"Missed":"Got it"}</span>
+        ${c.i>0&&!c.carry&&c.cueSay?`<span class="dir" style="font-size:13px">${esc(c.cueWho)}: ${esc(c.cueSay)}</span>`:""}
+        <span class="line" style="font-size:17px">${fmt(c.text)}</span></button>`).join("")}
+      </div>
+      <button class="btn solid wide" id="savewhole">Save: ${dk.length-whole.missed.size} got, ${whole.missed.size} missed</button>`}
+  </div>`;
+  document.getElementById("back").onclick=()=>{view={name:"piece",id};render();};
+  const sh=document.getElementById("show"); if(sh) sh.onclick=()=>{whole.revealed=true;renderWhole(id);};
+  app.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{
+    const k=b.dataset.k; whole.missed.has(k)?whole.missed.delete(k):whole.missed.add(k);
+    const y=window.scrollY; renderWhole(id); window.scrollTo(0,y);});
+  const sv=document.getElementById("savewhole"); if(sv) sv.onclick=()=>{
+    dk.forEach(c=>{state.streaks[c.key]=whole.missed.has(c.key)?0:(state.streaks[c.key]||0)+1;});
+    state.last={got:dk.length-whole.missed.size,total:dk.length,at:Date.now()}; scheduleSave();
+    run={cards:dk,idx:dk.length,revealed:false,hint:false,got:dk.length-whole.missed.size,missed:dk.filter(c=>whole.missed.has(c.key))};
+    whole=null; view={name:"done"}; render();};
+}
+
+function startRun(cards){
+  if(!cards.length) return;
+  run={cards:[...cards], idx:0, revealed:false, hint:false, got:0, missed:[]};
+  view={name:"drill"}; render();
+}
+
+function renderDrill(){
+  const c=run.cards[run.idx]; const p=PIECES.find(x=>x.id===c.piece);
+  const st=state.streaks[c.key]||0;
+  app.innerHTML=`
+  <div class="stack">
+    <div class="row" style="justify-content:space-between">
+      <button class="link" id="quit">← Stop</button>
+      <span class="lab">${run.idx+1} / ${run.cards.length}</span>
+    </div>
+    <div class="meter" aria-hidden="true"><i style="width:${Math.round(run.idx*100/run.cards.length)}%"></i></div>
+    <div><div class="lab">${esc(p.title)} · ${esc(p.play)}</div>
+      <p class="small muted">${c.label?esc(c.label)+" · ":""}part ${c.i+1} of ${c.n} · streak ${st}${st>=2?" (learnt)":""}</p></div>
+    <div class="sheet stack">
+      <div class="cue"><div class="who">${esc(c.cueWho)}</div>${c.cueSay?`<div class="say">${esc(c.cueSay)}</div>`:""}
+        ${TTS.ok?'<button class="link speak" id="hearcue">Hear the cue</button>':""}</div>
+      ${c.stage?`<p class="stage">${esc(c.stage)}</p>`:""}${c.note?`<p class="dir">${esc(c.note)}</p>`:""}
+      ${p.beats&&c.beat!=null?`<details><summary>Roughly here: ${esc(p.beats[c.beat][0])}</summary>${beatList(p,c.beat)}</details>`:""}
+      ${run.revealed?`<div class="line" style="border-top:1px solid var(--rule);padding-top:14px">${fmt(c.text)}</div>${TTS.ok?'<button class="link speak" id="hearline" style="align-self:flex-start">Hear the line</button>':""}`
+        :(run.hint?`<p class="hint">${esc(words(c.text.replace(/\([^)]*\)/g,"")).slice(0,4).join(" "))}…</p>`:"")}
+    </div>
+    ${run.revealed
+      ?`<div class="row" style="flex-wrap:nowrap"><button class="btn miss" style="flex:1" id="miss">Missed it</button><button class="btn got" style="flex:1" id="got">Got it</button></div>`
+      :`<div class="row" style="flex-wrap:nowrap"><button class="btn quiet" id="hint" ${run.hint?"disabled":""}>Hint</button><button class="btn solid" style="flex:1" id="reveal">Reveal line</button></div>`}
+    <p class="keys">Space: reveal · 1: missed · 2: got it · H: hint</p>
+  </div>`;
+  document.getElementById("quit").onclick=()=>finish();
+  stopTalking();
+  const hc=document.getElementById("hearcue"); if(hc) hc.onclick=()=>sayAloud([{text:c.cueSay,alt:!c.carry}]);
+  const hl=document.getElementById("hearline"); if(hl) hl.onclick=()=>sayAloud([{text:c.text}]);
+  if(run.revealed){
+    document.getElementById("miss").onclick=()=>mark(false);
+    document.getElementById("got").onclick=()=>mark(true);
+  } else {
+    document.getElementById("reveal").onclick=()=>{run.revealed=true;renderDrill();};
+    document.getElementById("hint").onclick=()=>{run.hint=true;renderDrill();};
+  }
+}
+function mark(ok){
+  const c=run.cards[run.idx];
+  if(ok){state.streaks[c.key]=(state.streaks[c.key]||0)+1; run.got++;}
+  else{state.streaks[c.key]=0; run.missed.push(c);}
+  scheduleSave();
+  if(run.idx+1>=run.cards.length) return finish();
+  run.idx++; run.revealed=false; run.hint=false; renderDrill();
+}
+function finish(){
+  const marked=run.got+run.missed.length;
+  if(marked){state.last={got:run.got,total:marked,at:Date.now()}; scheduleSave();}
+  view={name:"done"}; render();
+}
+function renderDone(){
+  const marked=run.got+run.missed.length;
+  app.innerHTML=`
+  <div class="stack">
+    <div class="lab">Run finished</div>
+    <div class="big">${run.got}<span class="muted" style="font-size:32px"> / ${marked}</span></div>
+    <p class="muted">${marked<run.cards.length?`You stopped after ${marked} of ${run.cards.length} cards. `:""}${run.missed.length?"These ones slipped:":"Clean run."}</p>
+    ${run.missed.length?`<ul class="missed">${run.missed.map(c=>{const p=PIECES.find(x=>x.id===c.piece);return `<li><b>${esc(p.title)}</b>, part ${c.i+1}: <span class="muted">${esc(words(c.text).slice(0,6).join(" "))}…</span></li>`;}).join("")}</ul>`:""}
+    <div class="stack" style="gap:10px">
+      ${run.missed.length?'<button class="btn solid wide" id="again">Run just the misses</button>':""}
+      <button class="btn wide" id="home">Back to the book</button>
+    </div>
+  </div>`;
+  const a=document.getElementById("again"); if(a) a.onclick=()=>startRun(run.missed);
+  document.getElementById("home").onclick=()=>{view={name:"home"};render();};
+}
+
+/* Backup code: one digit per card (streak 0-9), in deck order, prefixed by deck signature. */
+function backupCode(){
+  const all=PIECES.flatMap(p=>buildDeck(p,state.texts));
+  return all.map(c=>Math.min(9,state.streaks[c.key]||0)).join("")+"-"+hash(all.map(c=>c.key).join("|"));
+}
+function renderBackup(){
+  const code=backupCode();
+  app.innerHTML=`
+  <div class="stack">
+    <button class="link" id="back" style="align-self:flex-start">← All pieces</button>
+    <h2>Backup code</h2>
+    <p class="muted">One digit per card, in order. Copy it into a note. Pasting it back restores every mark, as long as the speech texts are the same.</p>
+    <div class="code" id="code">${esc(code)}</div>
+    <div class="row"><button class="btn" id="copy">Copy code</button><span id="copied" class="small muted"></span></div>
+    <label class="lab" for="restore-in">Restore from a code</label>
+    <input class="codein" id="restore-in" placeholder="Paste a backup code">
+    <div class="row"><button class="btn" id="restore">Restore</button><span id="rmsg" class="small"></span></div>
+  </div>`;
+  document.getElementById("back").onclick=()=>{view={name:"home"};render();};
+  document.getElementById("copy").onclick=()=>{
+    const done=()=>document.getElementById("copied").textContent="Copied.";
+    try{navigator.clipboard.writeText(code).then(done,()=>selectCode());}catch(e){selectCode();}
+  };
+  document.getElementById("restore").onclick=()=>{
+    const v=document.getElementById("restore-in").value.trim(); const msg=document.getElementById("rmsg");
+    const [digits,sig]=v.split("-"); const all=PIECES.flatMap(p=>buildDeck(p,state.texts));
+    if(!digits||!/^\d+$/.test(digits)||digits.length!==all.length||sig!==hash(all.map(c=>c.key).join("|"))){
+      msg.style.color="var(--miss)"; msg.textContent="That code doesn't match the current cards. Check the pasted texts are the same as when you made it."; return;}
+    all.forEach((c,i)=>state.streaks[c.key]=+digits[i]); scheduleSave();
+    msg.style.color="var(--got)"; msg.textContent="Restored.";
+  };
+}
+function selectCode(){const r=document.createRange();r.selectNodeContents(document.getElementById("code"));const s=getSelection();s.removeAllRanges();s.addRange(r);document.getElementById("copied").textContent="Selected. Copy it with your keyboard or the share menu.";}
+
+document.addEventListener("keydown",e=>{
+  if(view.name!=="drill"||e.target.tagName==="TEXTAREA"||e.target.tagName==="INPUT") return;
+  if(e.key===" "&&!run.revealed){e.preventDefault();run.revealed=true;renderDrill();}
+  else if((e.key==="h"||e.key==="H")&&!run.revealed){run.hint=true;renderDrill();}
+  else if(e.key==="1"&&run.revealed) mark(false);
+  else if(e.key==="2"&&run.revealed) mark(true);
+});
+
+render();
+initStore();
+</script>
+<script>
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
+</script>
+</body>
+</html>
