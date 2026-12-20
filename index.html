@@ -553,6 +553,7 @@ function render(){
   else if(view.name==="drill") renderDrill();
   else if(view.name==="done") renderDone();
   else if(view.name==="backup") renderBackup();
+  else if(view.name==="import") renderImport();
   window.scrollTo(0,0);
 }
 
@@ -588,11 +589,12 @@ function renderHome(){
           <button class="btn runbtn" data-run="${p.id}" aria-label="${need?"Add text for":"Run"} ${esc(p.title)}">${need?"Add text":"Run"}</button></div>`;}).join("")}
       </div>
     </div>
-    <div class="row"><button class="link" id="b-backup">Backup code</button></div>
+    <div class="row" style="gap:18px"><button class="link" id="b-import">Paste all texts at once</button><button class="link" id="b-backup">Backup code</button></div>
   </div>`;
   document.getElementById("b-unlearnt").onclick=()=>startRun(all.filter(c=>!learnt(c)));
   document.getElementById("b-all").onclick=()=>startRun(all);
   document.getElementById("b-backup").onclick=()=>{view={name:"backup"};render();};
+  document.getElementById("b-import").onclick=()=>{view={name:"import"};render();};
   app.querySelectorAll("[data-run]").forEach(b=>b.onclick=()=>{
     const id=b.dataset.run;
     if(d[id].length) startRun(d[id]); else {view={name:"paste",id};render();}});
@@ -878,6 +880,39 @@ function backupCode(){
   const all=PIECES.flatMap(p=>buildDeck(p,state.texts));
   return all.map(c=>Math.min(9,state.streaks[c.key]||0)).join("")+"-"+hash(all.map(c=>c.key).join("|"));
 }
+/* Paste a whole texts file: sections marked "===== NAME (anything): START =====" ... "===== ...: END =====". */
+function importTexts(all){
+  const re=/=====\s*(.+?)\s*:\s*START\s*=====\s*\n([\s\S]*?)\n\s*=====\s*.+?:\s*END\s*=====/g;
+  const done=[], unknown=[]; let m;
+  while((m=re.exec(all.replace(/\r/g,"")))){
+    const label=m[1].toUpperCase().trim(), body=tidy(m[2]);
+    const p=PIECES.filter(x=>x.paste).sort((a,b)=>b.title.length-a.title.length).find(x=>label.startsWith(x.title.toUpperCase()));
+    if(p && words(body).length>=3){ state.texts[p.id]=body; done.push(p.title); } else unknown.push(m[1]);
+  }
+  return {done,unknown};
+}
+function renderImport(){
+  app.innerHTML=`
+  <div class="stack">
+    <button class="link" id="back" style="align-self:flex-start">\u2190 All pieces</button>
+    <h2>Paste all texts at once</h2>
+    <p class="muted">Paste a whole texts file from Claude. Every role marked with START and END lines is filled in at once; any role not in the file keeps the text it has.</p>
+    <label class="lab" for="import-in">Texts file</label>
+    <textarea id="import-in" placeholder="===== GLOVER (Fear Her): START =====&#10;\u2026&#10;===== GLOVER (Fear Her): END ====="></textarea>
+    <div class="row"><button class="btn solid" id="do-import">Fill in the roles</button></div>
+    <p id="imsg" class="small"></p>
+  </div>`;
+  document.getElementById("back").onclick=()=>{view={name:"home"};render();};
+  document.getElementById("do-import").onclick=()=>{
+    const r=importTexts(document.getElementById("import-in").value), msg=document.getElementById("imsg");
+    if(!r.done.length){msg.style.color="var(--miss)";msg.textContent="No roles found. Paste the whole file, including the START and END lines.";return;}
+    scheduleSave();
+    msg.style.color="var(--got)";
+    msg.textContent="Filled in: "+r.done.join(", ")+"."+(r.unknown.length?" Not recognised: "+r.unknown.join(", ")+".":"");
+    setTimeout(()=>{view={name:"home"};render();},1600);
+  };
+}
+
 function renderBackup(){
   const code=backupCode();
   app.innerHTML=`
