@@ -435,7 +435,7 @@ function lastBit(s){
 
 /* ---------- State and saving ---------- */
 const LS="oli-monologue-book-v1";
-let state={texts:{}, streaks:{}, last:null, tts:{rate:1}};
+let state={texts:{}, streaks:{}, last:null, tts:{rate:1}, removed:[]};
 let store={mode:"loading", docRef:null, msg:"Connecting…"};
 let saveTimer=null, saving=false, dirty=false;
 
@@ -466,7 +466,9 @@ function saveLine(){
 function updateSaveLine(){const el=document.getElementById("saveline"); if(el){const s=saveLine(); el.className=s.cls; el.textContent=s.t;}}
 
 /* ---------- Deck helpers ---------- */
-function decks(){const out={};PIECES.forEach(p=>out[p.id]=buildDeck(p,state.texts));return out;}
+const isRemoved = p => (state.removed||[]).includes(p.id);
+const shown = () => PIECES.filter(p=>!isRemoved(p));
+function decks(){const out={};shown().forEach(p=>out[p.id]=buildDeck(p,state.texts));return out;}
 const learnt = c => (state.streaks[c.key]||0)>=2;
 
 /* ---------- Read aloud ---------- */
@@ -558,7 +560,7 @@ function render(){
 }
 
 function renderHome(){
-  const d=decks(); const all=PIECES.flatMap(p=>d[p.id]);
+  const d=decks(); const all=shown().flatMap(p=>d[p.id]); const gone=PIECES.filter(isRemoved);
   const done=all.filter(learnt).length; const pct=all.length?Math.round(done*100/all.length):0;
   const s=saveLine();
   app.innerHTML=`
@@ -580,7 +582,7 @@ function renderHome(){
     <div>
       <div class="lab" style="margin-bottom:6px">The pieces</div>
       <div class="pieces">
-      ${PIECES.map(p=>{const dk=d[p.id];const l=dk.filter(learnt).length;
+      ${shown().map(p=>{const dk=d[p.id];const l=dk.filter(learnt).length;
         const need=p.paste&&!dk.length;
         return `<div class="prow"><button class="piece" data-piece="${p.id}">
           <span class="t">${esc(p.title)}${need?'<span class="tag">Needs text</span>':""}</span>
@@ -590,7 +592,12 @@ function renderHome(){
       </div>
     </div>
     <div class="row" style="gap:18px"><button class="link" id="b-import">Paste all texts at once</button><button class="link" id="b-backup">Backup code</button></div>
+    ${gone.length?`<details><summary>Removed roles (${gone.length})</summary>
+      <div class="stack" style="gap:8px;margin-top:10px">${gone.map(p=>`<div class="row" style="justify-content:space-between">
+        <span>${esc(p.title)} <span class="small muted">${esc(p.play)}</span></span>
+        <button class="btn quiet runbtn" data-restore="${p.id}">Bring back</button></div>`).join("")}</div></details>`:""}
   </div>`;
+  app.querySelectorAll("[data-restore]").forEach(b=>b.onclick=()=>{state.removed=(state.removed||[]).filter(x=>x!==b.dataset.restore);scheduleSave();render();});
   document.getElementById("b-unlearnt").onclick=()=>startRun(all.filter(c=>!learnt(c)));
   document.getElementById("b-all").onclick=()=>startRun(all);
   document.getElementById("b-backup").onclick=()=>{view={name:"backup"};render();};
@@ -623,6 +630,12 @@ function renderPiece(id){
       <div class="row">
         ${p.paste?'<button class="btn quiet" id="edit">Replace text</button>':""}
         <button class="btn quiet" id="reset">Reset progress</button>
+        <button class="btn quiet" id="remove" style="color:var(--miss);border-color:var(--miss)">Remove role</button>
+      </div>
+      <div class="sheet stack" id="remove-confirm" hidden style="border-color:var(--miss)">
+        <p><b>Remove ${esc(p.title)}?</b></p>
+        <p class="small muted">${p.paste?"This deletes its text and progress on this phone. ":"This deletes its progress on this phone. "}You can bring the role back from the bottom of the home screen${p.paste?", but you'd need to paste its text again":""}.</p>
+        <div class="row"><button class="btn miss" id="remove-yes">Yes, remove it</button><button class="btn quiet" id="remove-no">Cancel</button></div>
       </div>
     </div>
     ${ttsPanel()}
@@ -649,6 +662,15 @@ function renderPiece(id){
   wireTTS(()=>speechFor(dk));
   app.querySelectorAll("[data-scene]").forEach(b=>b.onclick=()=>startRun(dk.filter(c=>c.scene===+b.dataset.scene)));
   if(p.paste) document.getElementById("edit").onclick=()=>{view={name:"paste",id};render();};
+  const box=document.getElementById("remove-confirm");
+  document.getElementById("remove").onclick=()=>{box.hidden=false; box.scrollIntoView({block:"center"});};
+  document.getElementById("remove-no").onclick=()=>{box.hidden=true;};
+  document.getElementById("remove-yes").onclick=()=>{
+    dk.forEach(c=>delete state.streaks[c.key]);
+    if(p.paste) delete state.texts[id];
+    state.removed=[...new Set([...(state.removed||[]),id])];
+    scheduleSave(); view={name:"home"}; render();
+  };
   const rb=document.getElementById("reset");
   rb.onclick=()=>{
     if(rb.dataset.armed){dk.forEach(c=>delete state.streaks[c.key]);scheduleSave();render();}
@@ -887,7 +909,7 @@ function importTexts(all){
   while((m=re.exec(all.replace(/\r/g,"")))){
     const label=m[1].toUpperCase().trim(), body=tidy(m[2]);
     const p=PIECES.filter(x=>x.paste).sort((a,b)=>b.title.length-a.title.length).find(x=>label.startsWith(x.title.toUpperCase()));
-    if(p && words(body).length>=3){ state.texts[p.id]=body; done.push(p.title); } else unknown.push(m[1]);
+    if(p && words(body).length>=3){ state.texts[p.id]=body; state.removed=(state.removed||[]).filter(x=>x!==p.id); done.push(p.title); } else unknown.push(m[1]);
   }
   return {done,unknown};
 }
