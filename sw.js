@@ -1,5 +1,5 @@
 // Keeps the app working with no signal (backstage, the Tube). Bump VERSION after any change.
-const VERSION = "monologue-book-v4";
+const VERSION = "monologue-book-v5";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
